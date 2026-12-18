@@ -1,0 +1,6 @@
+{
+  "name": "ServirEscala — Gestão de Escalas de Voluntários",
+  "description": "Sistema completo de gestão de escalas de voluntários de igreja com backend Java 21 + Quarkus 3 e frontend React + TypeScript.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

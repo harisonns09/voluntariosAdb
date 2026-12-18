@@ -1,0 +1,8 @@
+node_modules/
+dist/
+data/
+.env
+.env.local
+backend-quarkus/target/
+backend-quarkus/src/main/resources/keys/privateKey.pem
+*.log
