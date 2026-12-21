@@ -50,12 +50,11 @@ public class VoluntarioResource {
 
     @GET
     @RolesAllowed({"ADMIN", "LIDER"})
-    @Operation(summary = "Listar voluntários com filtros opcionais por área e status")
+    @Operation(summary = "Listar voluntários com filtro opcional por status")
     public List<VoluntarioResponse> listar(
-        @QueryParam("areaId") Long areaId,
         @QueryParam("apenasAtivos") Boolean apenasAtivos
     ) {
-        return voluntarioService.listar(areaId, apenasAtivos);
+        return voluntarioService.listar(apenasAtivos);
     }
 
     @GET

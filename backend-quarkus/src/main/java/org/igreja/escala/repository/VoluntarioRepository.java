@@ -14,20 +14,13 @@ public class VoluntarioRepository implements PanacheRepository<Voluntario> {
         return find("lower(email) = lower(?1)", email).firstResultOptional();
     }
 
-    public List<Voluntario> findAtivosByAreaId(Long areaId) {
-        return find("select distinct v from Voluntario v join v.areasAptas a where v.ativo = true and a.id = ?1 order by v.nome", areaId)
-            .list();
+    public List<Voluntario> findAtivos() {
+        return find("ativo = true order by nome").list();
     }
 
-    public List<Voluntario> findByFiltro(Long areaId, Boolean apenasAtivos) {
-        if (areaId != null && Boolean.TRUE.equals(apenasAtivos)) {
-            return findAtivosByAreaId(areaId);
-        }
-        if (areaId != null) {
-            return find("select distinct v from Voluntario v join v.areasAptas a where a.id = ?1 order by v.nome", areaId).list();
-        }
+    public List<Voluntario> findByFiltro(Boolean apenasAtivos) {
         if (Boolean.TRUE.equals(apenasAtivos)) {
-            return find("ativo = true order by nome").list();
+            return findAtivos();
         }
         return find("order by nome").list();
     }

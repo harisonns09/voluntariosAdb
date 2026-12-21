@@ -5,16 +5,12 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.igreja.escala.dto.VoluntarioRequest;
 import org.igreja.escala.dto.VoluntarioResponse;
-import org.igreja.escala.entity.Area;
 import org.igreja.escala.entity.Voluntario;
 import org.igreja.escala.exception.RecursoNaoEncontradoException;
 import org.igreja.escala.exception.RegraNegocioException;
-import org.igreja.escala.repository.AreaRepository;
 import org.igreja.escala.repository.VoluntarioRepository;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @ApplicationScoped
 public class VoluntarioService {
@@ -22,11 +18,8 @@ public class VoluntarioService {
     @Inject
     VoluntarioRepository voluntarioRepository;
 
-    @Inject
-    AreaRepository areaRepository;
-
-    public List<VoluntarioResponse> listar(Long areaId, Boolean apenasAtivos) {
-        return voluntarioRepository.findByFiltro(areaId, apenasAtivos).stream()
+    public List<VoluntarioResponse> listar(Boolean apenasAtivos) {
+        return voluntarioRepository.findByFiltro(apenasAtivos).stream()
             .map(VoluntarioResponse::fromEntity)
             .toList();
     }
@@ -49,7 +42,6 @@ public class VoluntarioService {
         voluntario.setTelefone(request.telefone().trim());
         voluntario.setEmail(email);
         voluntario.setAtivo(request.ativo() == null || request.ativo());
-        voluntario.setAreasAptas(resolverAreas(request.areasIds()));
 
         voluntarioRepository.persist(voluntario);
         return VoluntarioResponse.fromEntity(voluntario);
@@ -73,9 +65,6 @@ public class VoluntarioService {
         if (request.ativo() != null) {
             voluntario.setAtivo(request.ativo());
         }
-        if (request.areasIds() != null) {
-            voluntario.setAreasAptas(resolverAreas(request.areasIds()));
-        }
 
         return VoluntarioResponse.fromEntity(voluntario);
     }
@@ -85,18 +74,5 @@ public class VoluntarioService {
         Voluntario voluntario = voluntarioRepository.findByIdOptional(id)
             .orElseThrow(() -> new RecursoNaoEncontradoException("Voluntário não encontrado."));
         voluntario.setAtivo(false);
-    }
-
-    private Set<Area> resolverAreas(Set<Long> areasIds) {
-        Set<Area> areas = new HashSet<>();
-        if (areasIds == null || areasIds.isEmpty()) {
-            return areas;
-        }
-        for (Long areaId : areasIds) {
-            Area area = areaRepository.findByIdOptional(areaId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Área não encontrada para ID: " + areaId));
-            areas.add(area);
-        }
-        return areas;
     }
 }

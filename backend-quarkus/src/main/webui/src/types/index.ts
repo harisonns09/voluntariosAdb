@@ -25,6 +25,13 @@ export interface AuthUser {
 }
 
 export interface LoginRequest {
+  telefone: string;
+  senha: string;
+}
+
+export interface CadastroRequest {
+  nome: string;
+  telefone: string;
   email: string;
   senha: string;
 }
@@ -79,7 +86,6 @@ export interface VoluntarioRequest {
   telefone: string;
   email: string;
   ativo: boolean;
-  areasIds: number[];
 }
 
 export interface VoluntarioResponse {
@@ -88,7 +94,6 @@ export interface VoluntarioResponse {
   telefone: string;
   email: string;
   ativo: boolean;
-  areasAptas: AreaResumoResponse[];
 }
 
 export interface EventoRequest {

@@ -5,9 +5,11 @@ import io.quarkus.security.UnauthorizedException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.igreja.escala.dto.ErroApiResponse;
+import org.jboss.logging.Logger;
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 
 import java.time.LocalDateTime;
@@ -15,6 +17,8 @@ import java.util.stream.Collectors;
 
 @ApplicationScoped
 public class GlobalExceptionMapper {
+
+    private static final Logger LOG = Logger.getLogger(GlobalExceptionMapper.class);
 
     @ServerExceptionMapper
     public Response handleRegraNegocio(RegraNegocioException ex) {
@@ -51,6 +55,10 @@ public class GlobalExceptionMapper {
 
     @ServerExceptionMapper
     public Response handleUnexpected(Exception ex) {
+        if (ex instanceof WebApplicationException webEx && webEx.getResponse() != null) {
+            return webEx.getResponse();
+        }
+        LOG.error("Erro inesperado na requisição", ex);
         return buildResponse(Response.Status.INTERNAL_SERVER_ERROR, "Erro Interno", "Ocorreu um erro inesperado ao processar a solicitação.");
     }
 

@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { AcessoNegadoPage } from './pages/AcessoNegadoPage';
 import { AreasPage } from './pages/AreasPage';
+import { CadastroPage } from './pages/CadastroPage';
 import { CultosDisponiveisPage } from './pages/CultosDisponiveisPage';
 import { EventoEscalaPage } from './pages/EventoEscalaPage';
 import { EventosPage } from './pages/EventosPage';
@@ -33,6 +34,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<RootRedirect />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/cadastro" element={<CadastroPage />} />
           <Route path="/acesso-negado" element={<AcessoNegadoPage />} />
 
           {/* Rotas acessíveis por VOLUNTARIO, LIDER e ADMIN */}

@@ -26,6 +26,9 @@ public class Usuario {
     @Column(nullable = false, unique = true, length = 180)
     private String email;
 
+    @Column(unique = true, length = 20)
+    private String telefone;
+
     @Column(name = "senha_hash", nullable = false, length = 255)
     private String senhaHash;
 
@@ -57,6 +60,14 @@ public class Usuario {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getTelefone() {
+        return telefone;
+    }
+
+    public void setTelefone(String telefone) {
+        this.telefone = telefone;
     }
 
     public String getSenhaHash() {

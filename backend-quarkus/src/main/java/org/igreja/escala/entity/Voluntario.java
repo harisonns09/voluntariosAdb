@@ -2,18 +2,12 @@ package org.igreja.escala.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 
 @Entity
 @Table(name = "voluntarios")
@@ -34,14 +28,6 @@ public class Voluntario {
 
     @Column(nullable = false)
     private boolean ativo = true;
-
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-        name = "voluntario_areas",
-        joinColumns = @JoinColumn(name = "voluntario_id"),
-        inverseJoinColumns = @JoinColumn(name = "area_id")
-    )
-    private Set<Area> areasAptas = new HashSet<>();
 
     public Voluntario() {
     }
@@ -84,14 +70,6 @@ public class Voluntario {
 
     public void setAtivo(boolean ativo) {
         this.ativo = ativo;
-    }
-
-    public Set<Area> getAreasAptas() {
-        return areasAptas;
-    }
-
-    public void setAreasAptas(Set<Area> areasAptas) {
-        this.areasAptas = areasAptas != null ? areasAptas : new HashSet<>();
     }
 
     @Override

@@ -13,6 +13,10 @@ public class UsuarioRepository implements PanacheRepository<Usuario> {
         return find("lower(email) = lower(?1)", email).firstResultOptional();
     }
 
+    public Optional<Usuario> findByTelefone(String telefone) {
+        return find("telefone", telefone).firstResultOptional();
+    }
+
     public boolean existsByVoluntarioId(Long voluntarioId) {
         return count("voluntario.id = ?1", voluntarioId) > 0;
     }

@@ -16,6 +16,7 @@ import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.igreja.escala.dto.AtualizarStatusUsuarioRequest;
+import org.igreja.escala.dto.CadastroRequest;
 import org.igreja.escala.dto.LoginRequest;
 import org.igreja.escala.dto.LoginResponse;
 import org.igreja.escala.dto.RegistrarUsuarioRequest;
@@ -40,6 +41,15 @@ public class AuthResource {
     public Response login(@Valid LoginRequest request) {
         LoginResponse response = authService.autenticar(request);
         return Response.ok(response).build();
+    }
+
+    @POST
+    @Path("/cadastro")
+    @PermitAll
+    @Operation(summary = "Cadastro público de voluntário com login por telefone")
+    public Response cadastrar(@Valid CadastroRequest request) {
+        UsuarioResponse criado = authService.cadastrar(request);
+        return Response.status(Response.Status.CREATED).entity(criado).build();
     }
 
     @POST

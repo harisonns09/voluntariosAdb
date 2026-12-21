@@ -84,6 +84,12 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-openapi</artifactId>
         </dependency>
+        <!-- Front (webui) servido/iniciado pelo Quarkus em dev -->
+        <dependency>
+            <groupId>io.quarkiverse.quinoa</groupId>
+            <artifactId>quarkus-quinoa</artifactId>
+            <version>2.5.5</version>
+        </dependency>
 
         <!-- Testes -->
         <dependency>

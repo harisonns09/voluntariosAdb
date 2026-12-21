@@ -74,14 +74,13 @@ export function EventoEscalaPage() {
 
   const abrirEscalarManual = (area: AreaResponse) => {
     setModalEscalarArea(area);
-    const aptos = voluntarios.filter((v) => v.areasAptas.some((a) => a.id === area.id));
-    setVoluntarioSelecionadoId(aptos.length > 0 ? String(aptos[0].id) : '');
+    setVoluntarioSelecionadoId(voluntarios.length > 0 ? String(voluntarios[0].id) : '');
   };
 
   const handleEscalarManual = async (e: FormEvent) => {
     e.preventDefault();
     if (!modalEscalarArea || !voluntarioSelecionadoId) {
-      toast.error('Selecione um voluntário apto.');
+      toast.error('Selecione um voluntário.');
       return;
     }
     setSalvandoAlocacao(true);
@@ -115,7 +114,7 @@ export function EventoEscalaPage() {
         setEscalas(atualizadas);
       } else {
         toast.info(
-          'Nenhuma nova alocação disponível (vagas preenchidas ou voluntários aptos indisponíveis/em conflito).',
+          'Nenhuma nova alocação disponível (vagas preenchidas ou voluntários indisponíveis/em conflito).',
         );
       }
     } catch {
@@ -127,10 +126,8 @@ export function EventoEscalaPage() {
 
   const abrirSubstituicao = (escala: EscalaResponse) => {
     setEscalaParaSubstituir(escala);
-    const aptos = voluntarios.filter(
-      (v) => v.id !== escala.voluntarioId && v.areasAptas.some((a) => a.id === escala.areaId),
-    );
-    setSubstitutoId(aptos.length > 0 ? String(aptos[0].id) : '');
+    const candidatos = voluntarios.filter((v) => v.id !== escala.voluntarioId);
+    setSubstitutoId(candidatos.length > 0 ? String(candidatos[0].id) : '');
   };
 
   const handleSubstituir = async (e: FormEvent) => {
@@ -194,16 +191,10 @@ export function EventoEscalaPage() {
   ).length;
   const totalConfirmadas = escalas.filter((e) => e.status === 'CONFIRMADO').length;
 
-  const voluntariosAptosParaModal = modalEscalarArea
-    ? voluntarios.filter((v) => v.areasAptas.some((a) => a.id === modalEscalarArea.id))
-    : [];
+  const voluntariosParaModal = modalEscalarArea ? voluntarios : [];
 
-  const voluntariosAptosParaSubstituicao = escalaParaSubstituir
-    ? voluntarios.filter(
-        (v) =>
-          v.id !== escalaParaSubstituir.voluntarioId &&
-          v.areasAptas.some((a) => a.id === escalaParaSubstituir.areaId),
-      )
+  const voluntariosParaSubstituicao = escalaParaSubstituir
+    ? voluntarios.filter((v) => v.id !== escalaParaSubstituir.voluntarioId)
     : [];
 
   return (
@@ -399,11 +390,11 @@ export function EventoEscalaPage() {
         open={Boolean(modalEscalarArea)}
         onClose={() => setModalEscalarArea(null)}
         title={`Escalar voluntário — ${modalEscalarArea?.nome ?? ''}`}
-        subtitle="Apenas voluntários ativos com aptidão vinculada a esta área são listados."
+        subtitle="Apenas voluntários ativos são listados."
       >
-        {voluntariosAptosParaModal.length === 0 ? (
+        {voluntariosParaModal.length === 0 ? (
           <div className="py-4 text-sm text-slate-600">
-            Nenhum voluntário ativo possui aptidão cadastrada para esta área. Vincule voluntários em{' '}
+            Nenhum voluntário ativo cadastrado. Cadastre voluntários em{' '}
             <Link to="/voluntarios" className="text-blue-700 font-medium underline">
               Voluntários
             </Link>
@@ -413,7 +404,7 @@ export function EventoEscalaPage() {
           <form onSubmit={handleEscalarManual} className="space-y-4">
             <div>
               <label htmlFor="select-vol" className="block text-sm font-medium text-slate-700 mb-1.5">
-                Voluntário apto
+                Voluntário
               </label>
               <select
                 id="select-vol"
@@ -422,7 +413,7 @@ export function EventoEscalaPage() {
                 onChange={(e) => setVoluntarioSelecionadoId(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
               >
-                {voluntariosAptosParaModal.map((v) => (
+                {voluntariosParaModal.map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.nome} ({v.email})
                   </option>
@@ -464,9 +455,9 @@ export function EventoEscalaPage() {
             : undefined
         }
       >
-        {voluntariosAptosParaSubstituicao.length === 0 ? (
+        {voluntariosParaSubstituicao.length === 0 ? (
           <div className="py-4 text-sm text-slate-600">
-            Não há outro voluntário ativo apto para esta área no momento.
+            Não há outro voluntário ativo disponível no momento.
           </div>
         ) : (
           <form onSubmit={handleSubstituir} className="space-y-4">
@@ -481,7 +472,7 @@ export function EventoEscalaPage() {
                 onChange={(e) => setSubstitutoId(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
               >
-                {voluntariosAptosParaSubstituicao.map((v) => (
+                {voluntariosParaSubstituicao.map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.nome} ({v.email})
                   </option>

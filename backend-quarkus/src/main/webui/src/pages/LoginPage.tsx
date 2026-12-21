@@ -1,16 +1,17 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
-import { ArrowRight, Lock, Mail } from 'lucide-react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { ArrowRight, Lock, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 import { extractApiErrorMessage } from '../api/client';
 import { useAuth } from '../contexts/AuthContext';
+import { mascararTelefone } from '../utils/telefone';
 import type { PerfilUsuario } from '../types';
 
 export function LoginPage() {
   const { isAuthenticated, login, demoLogin, getHomeRoute } = useAuth();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState('');
+  const [telefone, setTelefone] = useState('');
   const [senha, setSenha] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [demoLoading, setDemoLoading] = useState<PerfilUsuario | null>(null);
@@ -21,18 +22,18 @@ export function LoginPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !senha) {
-      toast.error('Informe seu e-mail e senha.');
+    if (!telefone.trim() || !senha) {
+      toast.error('Informe seu telefone e senha.');
       return;
     }
 
     setSubmitting(true);
     try {
-      const logged = await login({ email: email.trim(), senha });
+      const logged = await login({ telefone: telefone.replace(/\D/g, ''), senha });
       toast.success('Acesso autorizado.');
       navigate(getHomeRoute(logged.perfil), { replace: true });
     } catch (error) {
-      toast.error(extractApiErrorMessage(error, 'E-mail ou senha inválidos.'));
+      toast.error(extractApiErrorMessage(error, 'Telefone ou senha inválidos.'));
     } finally {
       setSubmitting(false);
     }
@@ -97,25 +98,27 @@ export function LoginPage() {
             </p>
             <h2 className="text-2xl font-bold tracking-tight text-slate-900">Entrar no sistema</h2>
             <p className="mt-1 text-sm text-slate-600">
-              Use suas credenciais para consultar escalas ou administrar ministérios.
+              Use seu telefone e senha para consultar escalas ou administrar ministérios.
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
-                E-mail
+              <label htmlFor="telefone" className="block text-sm font-medium text-slate-700 mb-1.5">
+                Celular
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
+                  id="telefone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
                   required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="seu.nome@igreja.org"
+                  value={telefone}
+                  onChange={(e) => setTelefone(mascararTelefone(e.target.value))}
+                  maxLength={15}
+                  placeholder="(11) 99999-9999"
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
                 />
               </div>
@@ -149,6 +152,13 @@ export function LoginPage() {
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
+
+          <p className="mt-5 text-center text-sm text-slate-600">
+            Não tem conta?{' '}
+            <Link to="/cadastro" className="font-semibold text-blue-700 hover:text-blue-800">
+              Cadastre-se
+            </Link>
+          </p>
 
           <div className="mt-7 pt-6 border-t border-slate-200">
             <p className="text-xs font-medium text-slate-500 mb-3">

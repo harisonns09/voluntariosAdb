@@ -148,7 +148,7 @@ public class EscalaService {
                 continue;
             }
 
-            List<Voluntario> candidatos = voluntarioRepository.findAtivosByAreaId(area.getId());
+            List<Voluntario> candidatos = voluntarioRepository.findAtivos();
             Map<Long, LocalDateTime> ultimaParticipacaoMap = new HashMap<>();
 
             List<Voluntario> elegiveis = new ArrayList<>();
@@ -328,20 +328,12 @@ public class EscalaService {
         if (!area.isAtivo()) {
             throw new RegraNegocioException("A área selecionada está inativa e não aceita novas alocações.");
         }
+        // Qualquer voluntário ativo pode ser escalado em qualquer área.
         if (!voluntario.isAtivo()) {
             throw new RegraNegocioException("O voluntário selecionado está inativo.");
         }
 
-        // 1. Validação de aptidão
-        boolean apto = voluntario.getAreasAptas().stream()
-            .anyMatch(a -> a.getId().equals(area.getId()));
-        if (!apto) {
-            throw new RegraNegocioException(
-                "O voluntário " + voluntario.getNome() + " não possui aptidão vinculada para a área " + area.getNome() + "."
-            );
-        }
-
-        // 2. Bloqueio de conflito de horário (mesmo evento ou eventos sobrepostos)
+        // 1. Bloqueio de conflito de horário (mesmo evento ou eventos sobrepostos)
         boolean conflito = escalaRepository.existeConflitoHorario(
             voluntario.getId(),
             evento.getDataHoraInicio(),

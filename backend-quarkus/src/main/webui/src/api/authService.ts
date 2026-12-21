@@ -1,5 +1,6 @@
 import { apiClient } from './client';
 import type {
+  CadastroRequest,
   LoginRequest,
   LoginResponse,
   PerfilUsuario,
@@ -10,6 +11,11 @@ import type {
 export const authService = {
   async login(payload: LoginRequest): Promise<LoginResponse> {
     const { data } = await apiClient.post<LoginResponse>('/api/auth/login', payload);
+    return data;
+  },
+
+  async cadastrar(payload: CadastroRequest): Promise<UsuarioResponse> {
+    const { data } = await apiClient.post<UsuarioResponse>('/api/auth/cadastro', payload);
     return data;
   },
 

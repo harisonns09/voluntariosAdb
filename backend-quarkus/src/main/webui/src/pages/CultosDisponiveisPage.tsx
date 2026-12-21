@@ -5,28 +5,24 @@ import { toast } from 'sonner';
 import { areaService } from '../api/areaService';
 import { escalaService } from '../api/escalaService';
 import { eventoService } from '../api/eventoService';
-import { voluntarioService } from '../api/voluntarioService';
 import { Layout } from '../components/Layout';
 import { StatusBadge } from '../components/StatusBadge';
 import { useAuth } from '../contexts/AuthContext';
-import type { AreaResponse, EscalaResponse, EventoResponse, VoluntarioResponse } from '../types';
+import type { AreaResponse, EscalaResponse, EventoResponse } from '../types';
 import { formatarDataCompleta, formatarHorarioIntervalo } from '../utils/dateFormat';
 
 export function CultosDisponiveisPage() {
   const { user } = useAuth();
-  const [perfilVoluntario, setPerfilVoluntario] = useState<VoluntarioResponse | null>(null);
   const [eventos, setEventos] = useState<EventoResponse[]>([]);
   const [areas, setAreas] = useState<AreaResponse[]>([]);
   const [escalasPorEvento, setEscalasPorEvento] = useState<Record<number, EscalaResponse[]>>({});
   const [loading, setLoading] = useState(true);
-  const [apenasMinhasAreas, setApenasMinhasAreas] = useState(true);
   const [escalandoChave, setEscalandoChave] = useState<string | null>(null);
 
   const carregar = useCallback(async () => {
     setLoading(true);
     try {
-      const [meuPerfil, listaEventos, listaAreas] = await Promise.all([
-        voluntarioService.meuPerfil(),
+      const [listaEventos, listaAreas] = await Promise.all([
         eventoService.listar(),
         areaService.listar(true),
       ]);
@@ -46,7 +42,6 @@ export function CultosDisponiveisPage() {
         mapa[evId] = lista;
       }
 
-      setPerfilVoluntario(meuPerfil);
       setEventos(futuros);
       setAreas(listaAreas);
       setEscalasPorEvento(mapa);
@@ -60,8 +55,6 @@ export function CultosDisponiveisPage() {
   useEffect(() => {
     carregar();
   }, [carregar]);
-
-  const areasAptasIds = new Set(perfilVoluntario?.areasAptas.map((a) => a.id) ?? []);
 
   const handleAutoEscalar = async (evento: EventoResponse, area: AreaResponse) => {
     const chave = `${evento.id}-${area.id}`;
@@ -102,11 +95,6 @@ export function CultosDisponiveisPage() {
     }
   };
 
-  const areasVisiveis =
-    apenasMinhasAreas && perfilVoluntario
-      ? areas.filter((a) => areasAptasIds.has(a.id))
-      : areas;
-
   return (
     <Layout
       title="Cultos Disponíveis"
@@ -127,48 +115,11 @@ export function CultosDisponiveisPage() {
             Conta sem vínculo de voluntário
           </h2>
           <p className="mt-1 text-sm text-slate-600 max-w-md mx-auto">
-            Para se escalar diretamente nos cultos, sua conta precisa estar vinculada a um cadastro de voluntário com áreas aptas definidas.
+            Para se escalar diretamente nos cultos, sua conta precisa estar vinculada a um cadastro de voluntário.
           </p>
         </div>
       ) : (
         <div className="space-y-6">
-          {/* Barra de áreas aptas + filtro */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="text-sm text-slate-600">
-              <span className="font-medium text-slate-900">Suas áreas aptas:</span>{' '}
-              {perfilVoluntario && perfilVoluntario.areasAptas.length > 0 ? (
-                <span>{perfilVoluntario.areasAptas.map((a) => a.nome).join(' · ')}</span>
-              ) : (
-                <span className="text-slate-400">Nenhuma área vinculada ainda</span>
-              )}
-            </div>
-
-            <div className="inline-flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg self-start sm:self-auto">
-              <button
-                type="button"
-                onClick={() => setApenasMinhasAreas(true)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                  apenasMinhasAreas
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Minhas áreas
-              </button>
-              <button
-                type="button"
-                onClick={() => setApenasMinhasAreas(false)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                  !apenasMinhasAreas
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Todas as áreas
-              </button>
-            </div>
-          </div>
-
           {/* Lista de próximos cultos */}
           {loading ? (
             <div className="space-y-4">
@@ -236,13 +187,13 @@ export function CultosDisponiveisPage() {
                     </div>
 
                     {/* Lista de áreas deste culto */}
-                    {areasVisiveis.length === 0 ? (
+                    {areas.length === 0 ? (
                       <div className="px-6 py-8 text-center text-sm text-slate-500">
-                        Você ainda não tem áreas aptas vinculadas. Alterne para &ldquo;Todas as áreas&rdquo; para visualizar os ministérios.
+                        Nenhuma área cadastrada no momento.
                       </div>
                     ) : (
                       <div className="divide-y divide-slate-100">
-                        {areasVisiveis.map((area) => {
+                        {areas.map((area) => {
                           const alocacoesArea = escalasEvento.filter(
                             (e) =>
                               e.areaId === area.id &&
@@ -252,7 +203,6 @@ export function CultosDisponiveisPage() {
                             0,
                             area.vagasPadraoPorEvento - alocacoesArea.length,
                           );
-                          const apto = areasAptasIds.has(area.id);
                           const minhaAlocacaoAqui = alocacoesArea.find(
                             (e) => e.voluntarioId === user.voluntarioId,
                           );
@@ -312,10 +262,6 @@ export function CultosDisponiveisPage() {
                                 ) : escaladoEmOutraArea ? (
                                   <span className="text-xs text-slate-400 whitespace-nowrap">
                                     Já escalado neste culto
-                                  </span>
-                                ) : !apto ? (
-                                  <span className="text-xs text-slate-400 whitespace-nowrap">
-                                    Sem aptidão vinculada
                                   </span>
                                 ) : vagasRestantes === 0 ? (
                                   <span className="text-xs font-medium text-slate-500 whitespace-nowrap">

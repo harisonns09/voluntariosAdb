@@ -1,19 +1,16 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Check, Pencil, Plus, Search, UserX } from 'lucide-react';
+import { Pencil, Plus, Search, UserX } from 'lucide-react';
 import { toast } from 'sonner';
-import { areaService } from '../api/areaService';
 import { voluntarioService } from '../api/voluntarioService';
 import { Layout } from '../components/Layout';
 import { Modal } from '../components/Modal';
-import type { AreaResponse, VoluntarioResponse } from '../types';
+import type { VoluntarioResponse } from '../types';
 import { formatarTelefone } from '../utils/dateFormat';
 
 export function VoluntariosPage() {
   const [voluntarios, setVoluntarios] = useState<VoluntarioResponse[]>([]);
-  const [areas, setAreas] = useState<AreaResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [busca, setBusca] = useState('');
-  const [filtroAreaId, setFiltroAreaId] = useState<string>('');
 
   const [modalAberto, setModalAberto] = useState(false);
   const [editando, setEditando] = useState<VoluntarioResponse | null>(null);
@@ -23,17 +20,11 @@ export function VoluntariosPage() {
   const [telefone, setTelefone] = useState('');
   const [email, setEmail] = useState('');
   const [ativo, setAtivo] = useState(true);
-  const [areasIds, setAreasIds] = useState<number[]>([]);
 
   const carregar = useCallback(async () => {
     setLoading(true);
     try {
-      const [listaVols, listaAreas] = await Promise.all([
-        voluntarioService.listar(),
-        areaService.listar(),
-      ]);
-      setVoluntarios(listaVols);
-      setAreas(listaAreas);
+      setVoluntarios(await voluntarioService.listar());
     } catch {
       // Tratado no interceptor
     } finally {
@@ -51,7 +42,6 @@ export function VoluntariosPage() {
     setTelefone('');
     setEmail('');
     setAtivo(true);
-    setAreasIds([]);
     setModalAberto(true);
   };
 
@@ -61,14 +51,7 @@ export function VoluntariosPage() {
     setTelefone(v.telefone);
     setEmail(v.email);
     setAtivo(v.ativo);
-    setAreasIds(v.areasAptas.map((a) => a.id));
     setModalAberto(true);
-  };
-
-  const toggleArea = (areaId: number) => {
-    setAreasIds((prev) =>
-      prev.includes(areaId) ? prev.filter((id) => id !== areaId) : [...prev, areaId],
-    );
   };
 
   const handleSalvar = async (e: FormEvent) => {
@@ -80,7 +63,6 @@ export function VoluntariosPage() {
         telefone: telefone.trim(),
         email: email.trim(),
         ativo,
-        areasIds,
       };
       if (editando) {
         const atualizado = await voluntarioService.atualizar(editando.id, payload);
@@ -115,16 +97,13 @@ export function VoluntariosPage() {
 
   const filtrados = voluntarios.filter((v) => {
     const q = busca.trim().toLowerCase();
-    const matchBusca =
-      !q || v.nome.toLowerCase().includes(q) || v.email.toLowerCase().includes(q);
-    const matchArea = !filtroAreaId || v.areasAptas.some((a) => String(a.id) === filtroAreaId);
-    return matchBusca && matchArea;
+    return !q || v.nome.toLowerCase().includes(q) || v.email.toLowerCase().includes(q);
   });
 
   return (
     <Layout
       title="Voluntários"
-      subtitle="Cadastre membros da equipe e defina em quais ministérios cada voluntário está apto a servir."
+      subtitle="Cadastre os membros da equipe e gerencie seus dados de contato."
       action={
         <button
           type="button"
@@ -149,20 +128,6 @@ export function VoluntariosPage() {
               className="w-full pl-10 pr-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
             />
           </div>
-
-          <select
-            aria-label="Filtrar por área"
-            value={filtroAreaId}
-            onChange={(e) => setFiltroAreaId(e.target.value)}
-            className="px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
-          >
-            <option value="">Todas as áreas</option>
-            {areas.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.nome}
-              </option>
-            ))}
-          </select>
         </div>
 
         {/* Tabela responsiva */}
@@ -183,7 +148,6 @@ export function VoluntariosPage() {
                   <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-500">
                     <th className="py-3 px-5">Voluntário</th>
                     <th className="py-3 px-5">WhatsApp</th>
-                    <th className="py-3 px-5">Áreas aptas</th>
                     <th className="py-3 px-5">Status</th>
                     <th className="py-3 px-5 text-right">Ações</th>
                   </tr>
@@ -197,13 +161,6 @@ export function VoluntariosPage() {
                       </td>
                       <td className="py-3.5 px-5 font-mono tabular-nums text-xs text-slate-700 whitespace-nowrap">
                         {formatarTelefone(v.telefone)}
-                      </td>
-                      <td className="py-3.5 px-5 text-xs text-slate-600">
-                        {v.areasAptas.length > 0 ? (
-                          v.areasAptas.map((a) => a.nome).join(' · ')
-                        ) : (
-                          <span className="text-slate-400">Nenhuma área vinculada</span>
-                        )}
                       </td>
                       <td className="py-3.5 px-5 whitespace-nowrap">
                         <span
@@ -249,7 +206,6 @@ export function VoluntariosPage() {
         open={modalAberto}
         onClose={() => setModalAberto(false)}
         title={editando ? 'Editar voluntário' : 'Novo voluntário'}
-        subtitle="Selecione todas as áreas em que este voluntário está apto a atuar."
       >
         <form onSubmit={handleSalvar} className="space-y-4">
           <div>
@@ -296,30 +252,6 @@ export function VoluntariosPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
-            </div>
-          </div>
-
-          <div>
-            <span className="block text-sm font-medium text-slate-700 mb-2">Áreas aptas</span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {areas.map((area) => {
-                const selecionada = areasIds.includes(area.id);
-                return (
-                  <button
-                    key={area.id}
-                    type="button"
-                    onClick={() => toggleArea(area.id)}
-                    className={`flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-medium rounded-lg border text-left transition-colors cursor-pointer ${
-                      selecionada
-                        ? 'bg-blue-50 border-blue-600 text-blue-800'
-                        : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span className="truncate">{area.nome}</span>
-                    {selecionada && <Check className="w-4 h-4 shrink-0 text-blue-700" />}
-                  </button>
-                );
-              })}
             </div>
           </div>
 
