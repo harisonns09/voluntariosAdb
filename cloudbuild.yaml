@@ -1,0 +1,25 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - gcr.io/$PROJECT_ID/github.com/harisonns09/voluntariosadb:$COMMIT_SHA
+      - .
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - gcr.io/$PROJECT_ID/github.com/harisonns09/voluntariosadb:$COMMIT_SHA
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - services
+      - update
+      - voluntariosadb
+      - --region=us-central1
+      - --image=gcr.io/$PROJECT_ID/github.com/harisonns09/voluntariosadb:$COMMIT_SHA
+      - --quiet
+images:
+  - gcr.io/$PROJECT_ID/github.com/harisonns09/voluntariosadb:$COMMIT_SHA
+options:
+  logging: CLOUD_LOGGING_ONLY
