@@ -6,10 +6,11 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 WORKDIR /app
 COPY . .
+WORKDIR /app/backend-quarkus
 RUN mvn -q -DskipTests package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/quarkus-app/ ./
+COPY --from=build /app/backend-quarkus/target/quarkus-app/ ./
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "quarkus-run.jar"]
