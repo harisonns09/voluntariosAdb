@@ -58,8 +58,7 @@ apiClient.interceptors.response.use(
     const requestUrl = error.config?.url ?? '';
     const isAuthEndpoint =
       requestUrl.includes('/api/auth/login') ||
-      requestUrl.includes('/api/auth/session') ||
-      requestUrl.includes('/api/auth/demo-login');
+      requestUrl.includes('/api/auth/session');
 
     if (status === 401 && !isAuthEndpoint) {
       memoryToken = null;

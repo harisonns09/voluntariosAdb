@@ -10,7 +10,6 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   loading: boolean;
   login: (credentials: LoginRequest) => Promise<AuthUser>;
-  demoLogin: (perfil: PerfilUsuario) => Promise<AuthUser>;
   logout: () => Promise<void>;
   getHomeRoute: (perfil?: PerfilUsuario) => string;
 }
@@ -97,14 +96,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyToken],
   );
 
-  const demoLogin = useCallback(
-    async (perfil: PerfilUsuario): Promise<AuthUser> => {
-      const response = await authService.demoLogin(perfil);
-      return applyToken(response.token);
-    },
-    [applyToken],
-  );
-
   const logout = useCallback(async () => {
     try {
       await authService.logout();
@@ -133,11 +124,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(user && token),
       loading,
       login,
-      demoLogin,
       logout,
       getHomeRoute,
     }),
-    [user, token, loading, login, demoLogin, logout, getHomeRoute],
+    [user, token, loading, login, logout, getHomeRoute],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

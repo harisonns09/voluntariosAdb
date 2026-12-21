@@ -547,33 +547,6 @@ async function startServer() {
     });
   });
 
-  // Endpoint auxiliar de acesso rápido para demonstração em preview (desativável via ALLOW_DEMO_LOGIN=false)
-  app.post('/api/auth/demo-login', (req, res) => {
-    if (process.env.NODE_ENV === 'production' || process.env.ALLOW_DEMO_LOGIN === 'false') {
-      return sendError(res, 403, 'Acesso Negado', 'Acesso de demonstração desativado neste ambiente.');
-    }
-    const perfil = req.body?.perfil as PerfilUsuario;
-    if (!['ADMIN', 'LIDER', 'VOLUNTARIO'].includes(perfil)) {
-      return sendError(res, 400, 'Erro de Validação', 'Perfil de demonstração inválido.');
-    }
-    const usuario = db.usuarios.find((u) => u.perfil === perfil && u.ativo);
-    if (!usuario) {
-      return sendError(res, 404, 'Recurso Não Encontrado', 'Conta de demonstração indisponível.');
-    }
-
-    const token = signToken(usuario);
-    setSessionCookie(res, token);
-
-    return res.json({
-      token,
-      tipo: 'Bearer',
-      expiresIn: JWT_DURATION_SECONDS,
-      email: usuario.email,
-      perfil: usuario.perfil,
-      voluntarioId: usuario.voluntarioId,
-    });
-  });
-
   app.get('/api/auth/session', (req, res) => {
     const cookies = parseCookies(req.headers.cookie);
     const token = cookies[SESSION_COOKIE_NAME];

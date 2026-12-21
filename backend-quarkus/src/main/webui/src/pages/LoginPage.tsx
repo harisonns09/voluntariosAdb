@@ -5,16 +5,14 @@ import { toast } from 'sonner';
 import { extractApiErrorMessage } from '../api/client';
 import { useAuth } from '../contexts/AuthContext';
 import { mascararTelefone } from '../utils/telefone';
-import type { PerfilUsuario } from '../types';
 
 export function LoginPage() {
-  const { isAuthenticated, login, demoLogin, getHomeRoute } = useAuth();
+  const { isAuthenticated, login, getHomeRoute } = useAuth();
   const navigate = useNavigate();
 
   const [telefone, setTelefone] = useState('');
   const [senha, setSenha] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [demoLoading, setDemoLoading] = useState<PerfilUsuario | null>(null);
 
   if (isAuthenticated) {
     return <Navigate to={getHomeRoute()} replace />;
@@ -36,19 +34,6 @@ export function LoginPage() {
       toast.error(extractApiErrorMessage(error, 'Telefone ou senha inválidos.'));
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleDemoLogin = async (perfil: PerfilUsuario) => {
-    setDemoLoading(perfil);
-    try {
-      const logged = await demoLogin(perfil);
-      toast.success(`Sessão iniciada como ${perfil === 'ADMIN' ? 'Administrador' : perfil === 'LIDER' ? 'Líder' : 'Voluntário'}.`);
-      navigate(getHomeRoute(logged.perfil), { replace: true });
-    } catch (error) {
-      toast.error(extractApiErrorMessage(error, 'Não foi possível entrar no modo demonstração.'));
-    } finally {
-      setDemoLoading(null);
     }
   };
 
@@ -159,31 +144,6 @@ export function LoginPage() {
               Cadastre-se
             </Link>
           </p>
-
-          <div className="mt-7 pt-6 border-t border-slate-200">
-            <p className="text-xs font-medium text-slate-500 mb-3">
-              Acesso rápido para testar os perfis
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  { role: 'ADMIN', label: 'Admin' },
-                  { role: 'LIDER', label: 'Líder' },
-                  { role: 'VOLUNTARIO', label: 'Voluntário' },
-                ] as const
-              ).map((item) => (
-                <button
-                  key={item.role}
-                  type="button"
-                  disabled={demoLoading !== null}
-                  onClick={() => handleDemoLogin(item.role)}
-                  className="px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  {demoLoading === item.role ? 'Abrindo...' : item.label}
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </div>
