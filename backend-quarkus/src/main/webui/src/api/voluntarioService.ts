@@ -3,7 +3,7 @@ import type { VoluntarioRequest, VoluntarioResponse } from '../types';
 
 export interface VoluntarioSugestaoPublica {
   nome: string;
-  telefoneMascarado: string | null;
+  telefone: string | null;
 }
 
 export const voluntarioService = {

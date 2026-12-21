@@ -403,19 +403,20 @@ export function CultosDisponiveisPage() {
             {mostrarSugestoes && sugestoes.length > 0 && (
               <ul className="absolute z-10 left-0 right-0 mt-1 bg-white border border-slate-300 rounded-lg shadow-lg max-h-48 overflow-auto">
                 {sugestoes.map((s) => (
-                  <li key={`${s.nome}-${s.telefoneMascarado}`}>
+                  <li key={`${s.nome}-${s.telefone}`}>
                     <button
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => {
                         setNomeForm(s.nome);
+                        setTelefoneForm(s.telefone ? mascaraTelefone(s.telefone) : '');
                         setMostrarSugestoes(false);
                       }}
                       className="w-full text-left px-3 py-2 text-sm hover:bg-blue-50 cursor-pointer flex justify-between gap-2"
                     >
                       <span className="font-medium text-slate-800">{s.nome}</span>
-                      {s.telefoneMascarado && (
-                        <span className="font-mono text-xs text-slate-500">{s.telefoneMascarado}</span>
+                      {s.telefone && (
+                        <span className="font-mono text-xs text-slate-500">{mascaraTelefone(s.telefone)}</span>
                       )}
                     </button>
                   </li>

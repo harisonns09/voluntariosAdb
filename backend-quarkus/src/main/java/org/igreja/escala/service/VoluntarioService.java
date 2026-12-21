@@ -34,20 +34,8 @@ public class VoluntarioService {
             .page(0, 5)
             .list()
             .stream()
-            .map(v -> new VoluntarioSugestaoPublica(v.getNome(), mascararTelefone(v.getTelefone())))
+            .map(v -> new VoluntarioSugestaoPublica(v.getNome(), v.getTelefone()))
             .toList();
-    }
-
-    static String mascararTelefone(String telefone) {
-        if (telefone == null) {
-            return null;
-        }
-        String digitos = telefone.replaceAll("\\D", "");
-        if (digitos.length() < 4) {
-            return "****";
-        }
-        String ultimos = digitos.substring(digitos.length() - 4);
-        return "(**) *****-" + ultimos;
     }
 
     public VoluntarioResponse buscarPorId(Long id) {
