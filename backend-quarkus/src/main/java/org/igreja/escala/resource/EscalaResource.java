@@ -1,5 +1,6 @@
 package org.igreja.escala.resource;
 
+import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -18,6 +19,7 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.igreja.escala.dto.AutoEscalarRequest;
 import org.igreja.escala.dto.EscalaCreateRequest;
+import org.igreja.escala.dto.EscalaPublicaRequest;
 import org.igreja.escala.dto.EscalaResponse;
 import org.igreja.escala.dto.EscalaSubstituirRequest;
 import org.igreja.escala.dto.SugestaoEscalaResponse;
@@ -47,10 +49,19 @@ public class EscalaResource {
 
     @GET
     @Path("/evento/{eventoId}")
-    @RolesAllowed({"ADMIN", "LIDER", "VOLUNTARIO"})
+    @PermitAll
     @Operation(summary = "Listar todas as alocações de um evento")
     public List<EscalaResponse> listarPorEvento(@PathParam("eventoId") Long eventoId) {
         return escalaService.listarPorEvento(eventoId);
+    }
+
+    @POST
+    @Path("/publica")
+    @PermitAll
+    @Operation(summary = "Permite que um visitante sem login se escale informando nome e telefone")
+    public Response escalarPublico(@Valid EscalaPublicaRequest request) {
+        EscalaResponse criada = escalaService.escalarPublico(request);
+        return Response.status(Response.Status.CREATED).entity(criada).build();
     }
 
     @POST

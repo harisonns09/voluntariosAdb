@@ -1,23 +1,60 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Check, HandHeart, Users } from 'lucide-react';
+import { CalendarDays, Check, HandHeart, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { areaService } from '../api/areaService';
 import { escalaService } from '../api/escalaService';
 import { eventoService } from '../api/eventoService';
+import { voluntarioService, type VoluntarioSugestaoPublica } from '../api/voluntarioService';
 import { Layout } from '../components/Layout';
 import { StatusBadge } from '../components/StatusBadge';
 import { useAuth } from '../contexts/AuthContext';
 import type { AreaResponse, EscalaResponse, EventoResponse } from '../types';
 import { formatarDataCompleta, formatarHorarioIntervalo } from '../utils/dateFormat';
 
+interface EscalaPendenteForm {
+  evento: EventoResponse;
+  area: AreaResponse;
+}
+
+function mascaraTelefone(valor: string): string {
+  const digitos = valor.replace(/\D/g, '').slice(0, 11);
+  if (digitos.length <= 2) return digitos;
+  if (digitos.length <= 6) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+  if (digitos.length <= 10) return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
+  return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+}
+
 export function CultosDisponiveisPage() {
   const { user } = useAuth();
+  const meuVoluntarioId = user?.voluntarioId ?? null;
   const [eventos, setEventos] = useState<EventoResponse[]>([]);
   const [areas, setAreas] = useState<AreaResponse[]>([]);
   const [escalasPorEvento, setEscalasPorEvento] = useState<Record<number, EscalaResponse[]>>({});
   const [loading, setLoading] = useState(true);
   const [escalandoChave, setEscalandoChave] = useState<string | null>(null);
+  const [formPendente, setFormPendente] = useState<EscalaPendenteForm | null>(null);
+  const [nomeForm, setNomeForm] = useState('');
+  const [telefoneForm, setTelefoneForm] = useState('');
+  const [enviandoForm, setEnviandoForm] = useState(false);
+  const [sugestoes, setSugestoes] = useState<VoluntarioSugestaoPublica[]>([]);
+  const [mostrarSugestoes, setMostrarSugestoes] = useState(false);
+
+  useEffect(() => {
+    if (!formPendente) return;
+    const termo = nomeForm.trim();
+    if (termo.length < 3) {
+      setSugestoes([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      voluntarioService
+        .buscarPublico(termo)
+        .then(setSugestoes)
+        .catch(() => setSugestoes([]));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [nomeForm, formPendente]);
 
   const carregar = useCallback(async () => {
     setLoading(true);
@@ -57,6 +94,12 @@ export function CultosDisponiveisPage() {
   }, [carregar]);
 
   const handleAutoEscalar = async (evento: EventoResponse, area: AreaResponse) => {
+    if (!meuVoluntarioId) {
+      setNomeForm('');
+      setTelefoneForm('');
+      setFormPendente({ evento, area });
+      return;
+    }
     const chave = `${evento.id}-${area.id}`;
     setEscalandoChave(chave);
     try {
@@ -95,31 +138,53 @@ export function CultosDisponiveisPage() {
     }
   };
 
+  const handleEnviarFormPublico = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!formPendente) return;
+    const nome = nomeForm.trim();
+    const digitos = telefoneForm.replace(/\D/g, '');
+    if (nome.length < 2) {
+      toast.error('Informe seu nome.');
+      return;
+    }
+    if (digitos.length < 10 || digitos.length > 11) {
+      toast.error('Informe um telefone válido com DDD.');
+      return;
+    }
+    setEnviandoForm(true);
+    try {
+      await escalaService.escalarPublico({
+        nome,
+        telefone: digitos,
+        eventoId: formPendente.evento.id,
+        areaId: formPendente.area.id,
+      });
+      toast.success(`Você se escalou em ${formPendente.area.nome} para ${formPendente.evento.titulo}.`);
+      setFormPendente(null);
+      await carregar();
+    } catch {
+      // Erros já tratados no interceptor Axios
+    } finally {
+      setEnviandoForm(false);
+    }
+  };
+
   return (
     <Layout
       title="Cultos Disponíveis"
-      subtitle="Escolha um culto e clique para se escalar em uma vaga aberta nas suas áreas de serviço."
+      subtitle="Escolha um culto e clique para se escalar em uma vaga aberta."
       action={
-        <Link
-          to="/minhas-escalas"
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
-        >
-          <span>Ver minhas escalas</span>
-        </Link>
+        user ? (
+          <Link
+            to="/minhas-escalas"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+          >
+            <span>Ver minhas escalas</span>
+          </Link>
+        ) : undefined
       }
     >
-      {!user?.voluntarioId ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
-          <HandHeart className="w-8 h-8 text-slate-400 mx-auto mb-3" />
-          <h2 className="text-base font-semibold text-slate-900">
-            Conta sem vínculo de voluntário
-          </h2>
-          <p className="mt-1 text-sm text-slate-600 max-w-md mx-auto">
-            Para se escalar diretamente nos cultos, sua conta precisa estar vinculada a um cadastro de voluntário.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-6">
+      <div className="space-y-6">
           {/* Lista de próximos cultos */}
           {loading ? (
             <div className="space-y-4">
@@ -146,7 +211,8 @@ export function CultosDisponiveisPage() {
                 const escalasEvento = escalasPorEvento[evento.id] ?? [];
                 const minhaEscalaAtivaNoEvento = escalasEvento.find(
                   (e) =>
-                    e.voluntarioId === user.voluntarioId &&
+                    meuVoluntarioId !== null &&
+                    e.voluntarioId === meuVoluntarioId &&
                     (e.status === 'PENDENTE' || e.status === 'CONFIRMADO'),
                 );
 
@@ -204,7 +270,7 @@ export function CultosDisponiveisPage() {
                             area.vagasPadraoPorEvento - alocacoesArea.length,
                           );
                           const minhaAlocacaoAqui = alocacoesArea.find(
-                            (e) => e.voluntarioId === user.voluntarioId,
+                            (e) => meuVoluntarioId !== null && e.voluntarioId === meuVoluntarioId,
                           );
                           const escaladoEmOutraArea =
                             Boolean(minhaEscalaAtivaNoEvento) && !minhaAlocacaoAqui;
@@ -291,6 +357,105 @@ export function CultosDisponiveisPage() {
               })}
             </div>
           )}
+        </div>
+
+      {formPendente && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleEnviarFormPublico}
+            className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">Me escalar</h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  {formPendente.area.nome} · {formPendente.evento.titulo}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFormPendente(null)}
+                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                aria-label="Fechar"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-1 relative">
+              <label htmlFor="nome-publico" className="text-sm font-medium text-slate-700">
+                Seu nome
+              </label>
+              <input
+                id="nome-publico"
+                type="text"
+                autoFocus
+              autoComplete="off"
+              value={nomeForm}
+              onChange={(e) => {
+                setNomeForm(e.target.value);
+                setMostrarSugestoes(true);
+              }}
+              onBlur={() => setTimeout(() => setMostrarSugestoes(false), 150)}
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              placeholder="Ex.: Maria Silva"
+            />
+            {mostrarSugestoes && sugestoes.length > 0 && (
+              <ul className="absolute z-10 left-0 right-0 mt-1 bg-white border border-slate-300 rounded-lg shadow-lg max-h-48 overflow-auto">
+                {sugestoes.map((s) => (
+                  <li key={`${s.nome}-${s.telefoneMascarado}`}>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        setNomeForm(s.nome);
+                        setMostrarSugestoes(false);
+                      }}
+                      className="w-full text-left px-3 py-2 text-sm hover:bg-blue-50 cursor-pointer flex justify-between gap-2"
+                    >
+                      <span className="font-medium text-slate-800">{s.nome}</span>
+                      {s.telefoneMascarado && (
+                        <span className="font-mono text-xs text-slate-500">{s.telefoneMascarado}</span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            </div>
+
+            <div className="space-y-1">
+              <label htmlFor="telefone-publico" className="text-sm font-medium text-slate-700">
+                Seu telefone (com DDD)
+              </label>
+              <input
+                id="telefone-publico"
+                type="tel"
+                inputMode="tel"
+                value={telefoneForm}
+                onChange={(e) => setTelefoneForm(mascaraTelefone(e.target.value))}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"
+                placeholder="(11) 99999-9999"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setFormPendente(null)}
+                className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={enviandoForm}
+                className="px-4 py-2 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 disabled:opacity-60 rounded-lg cursor-pointer"
+              >
+                {enviandoForm ? 'Enviando...' : 'Confirmar'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </Layout>

@@ -1,5 +1,6 @@
 package org.igreja.escala.resource;
 
+import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -31,7 +32,7 @@ public class EventoResource {
     EventoService eventoService;
 
     @GET
-    @RolesAllowed({"ADMIN", "LIDER", "VOLUNTARIO"})
+    @PermitAll
     @Operation(summary = "Listar eventos ordenados por data")
     public List<EventoResponse> listar() {
         return eventoService.listar();
@@ -39,7 +40,7 @@ public class EventoResource {
 
     @GET
     @Path("/{id}")
-    @RolesAllowed({"ADMIN", "LIDER", "VOLUNTARIO"})
+    @PermitAll
     @Operation(summary = "Buscar evento por ID")
     public EventoResponse buscarPorId(@PathParam("id") Long id) {
         return eventoService.buscarPorId(id);

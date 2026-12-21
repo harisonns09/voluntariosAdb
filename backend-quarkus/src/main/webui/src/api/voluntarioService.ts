@@ -1,6 +1,11 @@
 import { apiClient } from './client';
 import type { VoluntarioRequest, VoluntarioResponse } from '../types';
 
+export interface VoluntarioSugestaoPublica {
+  nome: string;
+  telefoneMascarado: string | null;
+}
+
 export const voluntarioService = {
   async meuPerfil(): Promise<VoluntarioResponse | null> {
     const res = await apiClient.get<VoluntarioResponse>('/api/voluntarios/me', {
@@ -31,5 +36,12 @@ export const voluntarioService = {
 
   async desativar(id: number): Promise<void> {
     await apiClient.delete(`/api/voluntarios/${id}`);
+  },
+
+  async buscarPublico(nome: string): Promise<VoluntarioSugestaoPublica[]> {
+    const { data } = await apiClient.get<VoluntarioSugestaoPublica[]>('/api/voluntarios/publico/busca', {
+      params: { nome },
+    });
+    return data;
   },
 };

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Check,
+  MessageCircle,
   MessageSquareShare,
   RefreshCw,
   Trash2,
@@ -170,6 +171,20 @@ export function EventoEscalaPage() {
     } catch {
       // Tratado no interceptor
     }
+  };
+
+  const montarLinkLembrete = (escala: EscalaResponse): string => {
+    const digitos = escala.voluntarioTelefone.replace(/\D/g, '');
+    const telefoneWa = digitos.startsWith('55') ? digitos : `55${digitos}`;
+    const data = formatarDataCompleta(escala.eventoDataHoraInicio);
+    const horario = formatarHorarioIntervalo(escala.eventoDataHoraInicio, escala.eventoDataHoraFim);
+    const mensagem =
+      `Olá, ${escala.voluntarioNome}! Lembrete da sua escala:\n` +
+      `📅 ${escala.eventoTitulo}\n` +
+      `🗓️ ${data} · ${horario}\n` +
+      `🙋 Área: ${escala.areaNome}\n\n` +
+      `Contamos com você! Se não puder comparecer, avise com antecedência. Deus abençoe!`;
+    return `https://wa.me/${telefoneWa}?text=${encodeURIComponent(mensagem)}`;
   };
 
   const handleAbrirWhatsApp = async () => {
@@ -350,6 +365,19 @@ export function EventoEscalaPage() {
                               >
                                 <Check className="w-4 h-4" />
                               </button>
+                            )}
+
+                            {escala.status !== 'SUBSTITUIDO' && (
+                              <a
+                                href={montarLinkLembrete(escala)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Enviar lembrete pelo WhatsApp"
+                                aria-label={`Lembrar ${escala.voluntarioNome} pelo WhatsApp`}
+                                className="p-2 text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                              >
+                                <MessageCircle className="w-4 h-4" />
+                              </a>
                             )}
 
                             {escala.status !== 'SUBSTITUIDO' && (

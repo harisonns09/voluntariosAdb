@@ -2,6 +2,7 @@ import { apiClient } from './client';
 import type {
   AutoEscalarRequest,
   EscalaCreateRequest,
+  EscalaPublicaRequest,
   EscalaResponse,
   EscalaSubstituirRequest,
   SugestaoEscalaResponse,
@@ -25,6 +26,11 @@ export const escalaService = {
 
   async autoEscalar(payload: AutoEscalarRequest): Promise<EscalaResponse> {
     const { data } = await apiClient.post<EscalaResponse>('/api/escalas/auto-escalar', payload);
+    return data;
+  },
+
+  async escalarPublico(payload: EscalaPublicaRequest): Promise<EscalaResponse> {
+    const { data } = await apiClient.post<EscalaResponse>('/api/escalas/publica', payload);
     return data;
   },
 

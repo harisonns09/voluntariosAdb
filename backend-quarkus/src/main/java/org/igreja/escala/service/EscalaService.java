@@ -5,6 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.igreja.escala.dto.AutoEscalarRequest;
+import org.igreja.escala.dto.EscalaPublicaRequest;
 import org.igreja.escala.dto.EscalaCreateRequest;
 import org.igreja.escala.dto.EscalaResponse;
 import org.igreja.escala.dto.EscalaSubstituirRequest;
@@ -114,6 +115,50 @@ public class EscalaService {
             .orElseThrow(() -> new RecursoNaoEncontradoException("Área não encontrada."));
         Voluntario voluntario = voluntarioRepository.findByIdOptional(voluntarioId)
             .orElseThrow(() -> new RecursoNaoEncontradoException("Voluntário não encontrado."));
+
+        long ocupadas = escalaRepository.countAlocacoesAtivasPorEventoEArea(evento.getId(), area.getId());
+        if (ocupadas >= area.getVagasPadraoPorEvento()) {
+            throw new RegraNegocioException("Todas as vagas para a área " + area.getNome() + " neste culto já estão preenchidas.");
+        }
+
+        validarAlocacao(evento, area, voluntario, null);
+
+        Escala escala = new Escala();
+        escala.setEvento(evento);
+        escala.setArea(area);
+        escala.setVoluntario(voluntario);
+        escala.setStatus(StatusEscala.CONFIRMADO);
+
+        escalaRepository.persist(escala);
+        return EscalaResponse.fromEntity(escala);
+    }
+
+    @Transactional
+    public EscalaResponse escalarPublico(EscalaPublicaRequest request) {
+        String digitos = request.telefone().replaceAll("\\D", "");
+        if (digitos.length() < 10 || digitos.length() > 11) {
+            throw new RegraNegocioException("Telefone inválido.");
+        }
+
+        Evento evento = eventoRepository.findByIdOptional(request.eventoId())
+            .orElseThrow(() -> new RecursoNaoEncontradoException("Evento não encontrado."));
+        if (evento.getDataHoraFim().isBefore(LocalDateTime.now())) {
+            throw new RegraNegocioException("Não é possível se escalar em um culto que já foi encerrado.");
+        }
+
+        Area area = areaRepository.findByIdOptional(request.areaId())
+            .orElseThrow(() -> new RecursoNaoEncontradoException("Área não encontrada."));
+
+        String email = "tel" + digitos + "@publico.local";
+        Voluntario voluntario = voluntarioRepository.findByEmailIgnoreCase(email).orElseGet(() -> {
+            Voluntario novo = new Voluntario();
+            novo.setNome(request.nome().trim());
+            novo.setTelefone(request.telefone().trim());
+            novo.setEmail(email);
+            novo.setAtivo(true);
+            voluntarioRepository.persist(novo);
+            return novo;
+        });
 
         long ocupadas = escalaRepository.countAlocacoesAtivasPorEventoEArea(evento.getId(), area.getId());
         if (ocupadas >= area.getVagasPadraoPorEvento()) {

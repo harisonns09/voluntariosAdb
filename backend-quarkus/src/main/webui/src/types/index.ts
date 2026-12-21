@@ -138,6 +138,13 @@ export interface AutoEscalarRequest {
   areaId: number;
 }
 
+export interface EscalaPublicaRequest {
+  nome: string;
+  telefone: string;
+  eventoId: number;
+  areaId: number;
+}
+
 export interface EscalaSubstituirRequest {
   novoVoluntarioId: number;
 }

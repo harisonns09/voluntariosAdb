@@ -23,8 +23,9 @@ function RootRedirect() {
       </div>
     );
   }
-  return <Navigate to={isAuthenticated ? getHomeRoute() : '/login'} replace />;
+  return <Navigate to={isAuthenticated ? getHomeRoute() : '/cultos-disponiveis'} replace />;
 }
+
 
 export default function App() {
   return (
@@ -37,9 +38,11 @@ export default function App() {
           <Route path="/cadastro" element={<CadastroPage />} />
           <Route path="/acesso-negado" element={<AcessoNegadoPage />} />
 
+          {/* Página inicial pública: cultos disponíveis */}
+          <Route path="/cultos-disponiveis" element={<CultosDisponiveisPage />} />
+
           {/* Rotas acessíveis por VOLUNTARIO, LIDER e ADMIN */}
           <Route element={<ProtectedRoute allowedRoles={['VOLUNTARIO', 'LIDER', 'ADMIN']} />}>
-            <Route path="/cultos-disponiveis" element={<CultosDisponiveisPage />} />
             <Route path="/minhas-escalas" element={<MinhasEscalasPage />} />
             <Route path="/indisponibilidades" element={<IndisponibilidadesPage />} />
           </Route>

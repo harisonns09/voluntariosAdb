@@ -1,5 +1,6 @@
 package org.igreja.escala.resource;
 
+import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -19,6 +20,7 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.igreja.escala.dto.VoluntarioRequest;
 import org.igreja.escala.dto.VoluntarioResponse;
+import org.igreja.escala.dto.VoluntarioSugestaoPublica;
 import org.igreja.escala.service.VoluntarioService;
 
 import java.util.List;
@@ -46,6 +48,14 @@ public class VoluntarioResource {
         }
         Long voluntarioId = Long.valueOf(claim.toString());
         return Response.ok(voluntarioService.buscarPorId(voluntarioId)).build();
+    }
+
+    @GET
+    @Path("/publico/busca")
+    @PermitAll
+    @Operation(summary = "Sugerir voluntários cadastrados por nome (telefone mascarado) para o formulário público")
+    public List<VoluntarioSugestaoPublica> buscarPublico(@QueryParam("nome") String nome) {
+        return voluntarioService.buscarPublico(nome);
     }
 
     @GET

@@ -1,5 +1,6 @@
 package org.igreja.escala.resource;
 
+import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -32,7 +33,7 @@ public class AreaResource {
     AreaService areaService;
 
     @GET
-    @RolesAllowed({"ADMIN", "LIDER", "VOLUNTARIO"})
+    @PermitAll
     @Operation(summary = "Listar áreas/ministérios")
     public List<AreaResponse> listar(@QueryParam("apenasAtivas") Boolean apenasAtivas) {
         return areaService.listar(apenasAtivas);
@@ -40,7 +41,7 @@ public class AreaResource {
 
     @GET
     @Path("/{id}")
-    @RolesAllowed({"ADMIN", "LIDER", "VOLUNTARIO"})
+    @PermitAll
     @Operation(summary = "Buscar área por ID")
     public AreaResponse buscarPorId(@PathParam("id") Long id) {
         return areaService.buscarPorId(id);

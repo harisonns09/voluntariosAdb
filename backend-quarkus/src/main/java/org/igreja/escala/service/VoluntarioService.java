@@ -5,6 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.igreja.escala.dto.VoluntarioRequest;
 import org.igreja.escala.dto.VoluntarioResponse;
+import org.igreja.escala.dto.VoluntarioSugestaoPublica;
 import org.igreja.escala.entity.Voluntario;
 import org.igreja.escala.exception.RecursoNaoEncontradoException;
 import org.igreja.escala.exception.RegraNegocioException;
@@ -22,6 +23,31 @@ public class VoluntarioService {
         return voluntarioRepository.findByFiltro(apenasAtivos).stream()
             .map(VoluntarioResponse::fromEntity)
             .toList();
+    }
+
+    public List<VoluntarioSugestaoPublica> buscarPublico(String nome) {
+        if (nome == null || nome.trim().length() < 3) {
+            return List.of();
+        }
+        String termo = nome.trim().toLowerCase();
+        return voluntarioRepository.find("ativo = true and lower(nome) like ?1 order by nome", "%" + termo + "%")
+            .page(0, 5)
+            .list()
+            .stream()
+            .map(v -> new VoluntarioSugestaoPublica(v.getNome(), mascararTelefone(v.getTelefone())))
+            .toList();
+    }
+
+    static String mascararTelefone(String telefone) {
+        if (telefone == null) {
+            return null;
+        }
+        String digitos = telefone.replaceAll("\\D", "");
+        if (digitos.length() < 4) {
+            return "****";
+        }
+        String ultimos = digitos.substring(digitos.length() - 4);
+        return "(**) *****-" + ultimos;
     }
 
     public VoluntarioResponse buscarPorId(Long id) {
