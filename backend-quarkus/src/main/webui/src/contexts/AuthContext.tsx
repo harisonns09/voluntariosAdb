@@ -45,6 +45,8 @@ function parseUserFromToken(token: string): AuthUser | null {
   }
 }
 
+const AUTH_TOKEN_KEY = 'voluntarios.auth.token';
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -52,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearSession = useCallback(() => {
     setAuthToken(null);
+    sessionStorage.removeItem(AUTH_TOKEN_KEY);
     setToken(null);
     setUser(null);
   }, []);
@@ -62,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error('Token JWT inválido ou expirado.');
     }
     setAuthToken(jwtToken);
+    sessionStorage.setItem(AUTH_TOKEN_KEY, jwtToken);
     setToken(jwtToken);
     setUser(parsed);
     return parsed;
@@ -74,25 +78,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clearSession]);
 
   useEffect(() => {
-    let active = true;
-    (async () => {
+    const stored = sessionStorage.getItem(AUTH_TOKEN_KEY);
+    if (stored) {
       try {
-        const restored = await authService.restoreSession();
-        if (active && restored?.token) {
-          applyToken(restored.token);
-        }
+        applyToken(stored);
       } catch {
-        // Sem sessão prévia ativa
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
+        clearSession();
       }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [applyToken]);
+    }
+    setLoading(false);
+  }, [applyToken, clearSession]);
 
   const login = useCallback(
     async (credentials: LoginRequest): Promise<AuthUser> => {

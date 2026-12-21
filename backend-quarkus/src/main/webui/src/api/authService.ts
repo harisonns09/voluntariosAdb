@@ -24,13 +24,6 @@ export const authService = {
     return data;
   },
 
-  async restoreSession(): Promise<LoginResponse | null> {
-    const res = await apiClient.get<LoginResponse>('/api/auth/session', {
-      validateStatus: (status) => status === 200 || status === 204,
-    });
-    return res.status === 200 ? res.data : null;
-  },
-
   async logout(): Promise<void> {
     await apiClient.post('/api/auth/logout');
   },

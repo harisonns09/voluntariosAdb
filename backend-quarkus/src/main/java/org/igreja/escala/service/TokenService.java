@@ -15,7 +15,7 @@ public class TokenService {
     @ConfigProperty(name = "mp.jwt.verify.issuer")
     String issuer;
 
-    @ConfigProperty(name = "app.jwt.duration-seconds", defaultValue = "28800")
+    @ConfigProperty(name = "app.jwt.duration-seconds", defaultValue = "240")
     long durationSeconds;
 
     public String gerarToken(Usuario usuario) {
