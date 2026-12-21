@@ -107,6 +107,9 @@ public class EscalaService {
 
         Evento evento = eventoRepository.findByIdOptional(request.eventoId())
             .orElseThrow(() -> new RecursoNaoEncontradoException("Evento não encontrado."));
+        if (!evento.isVisivel()) {
+            throw new RegraNegocioException("Este culto ainda não está aberto para inscrições.");
+        }
         if (evento.getDataHoraFim().isBefore(LocalDateTime.now())) {
             throw new RegraNegocioException("Não é possível se escalar em um culto que já foi encerrado.");
         }
@@ -142,6 +145,9 @@ public class EscalaService {
 
         Evento evento = eventoRepository.findByIdOptional(request.eventoId())
             .orElseThrow(() -> new RecursoNaoEncontradoException("Evento não encontrado."));
+        if (!evento.isVisivel()) {
+            throw new RegraNegocioException("Este culto ainda não está aberto para inscrições.");
+        }
         if (evento.getDataHoraFim().isBefore(LocalDateTime.now())) {
             throw new RegraNegocioException("Não é possível se escalar em um culto que já foi encerrado.");
         }

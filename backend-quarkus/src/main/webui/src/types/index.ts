@@ -109,6 +109,7 @@ export interface EventoResponse {
   dataHoraInicio: string;
   dataHoraFim: string;
   observacoes: string | null;
+  visivel: boolean;
 }
 
 export interface IndisponibilidadeRequest {

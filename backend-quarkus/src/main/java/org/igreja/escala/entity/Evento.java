@@ -30,7 +30,18 @@ public class Evento {
     @Column(length = 1000)
     private String observacoes;
 
+    @Column(nullable = false, columnDefinition = "boolean not null default true")
+    private boolean visivel = true;
+
     public Evento() {
+    }
+
+    public boolean isVisivel() {
+        return visivel;
+    }
+
+    public void setVisivel(boolean visivel) {
+        this.visivel = visivel;
     }
 
     public Long getId() {

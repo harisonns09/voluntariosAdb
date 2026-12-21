@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
@@ -14,8 +15,10 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import io.quarkus.security.identity.SecurityIdentity;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import org.igreja.escala.dto.AlterarVisibilidadeRequest;
 import org.igreja.escala.dto.EventoRequest;
 import org.igreja.escala.dto.EventoResponse;
 import org.igreja.escala.service.EventoService;
@@ -31,11 +34,14 @@ public class EventoResource {
     @Inject
     EventoService eventoService;
 
+    @Inject
+    SecurityIdentity identity;
+
     @GET
     @PermitAll
-    @Operation(summary = "Listar eventos ordenados por data")
+    @Operation(summary = "Listar eventos ordenados por data (eventos ocultos só para ADMIN/LIDER)")
     public List<EventoResponse> listar() {
-        return eventoService.listar();
+        return eventoService.listar(isGestor());
     }
 
     @GET
@@ -43,7 +49,7 @@ public class EventoResource {
     @PermitAll
     @Operation(summary = "Buscar evento por ID")
     public EventoResponse buscarPorId(@PathParam("id") Long id) {
-        return eventoService.buscarPorId(id);
+        return eventoService.buscarPorId(id, isGestor());
     }
 
     @POST
@@ -69,5 +75,17 @@ public class EventoResource {
     public Response excluir(@PathParam("id") Long id) {
         eventoService.excluir(id);
         return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{id}/visibilidade")
+    @RolesAllowed({"ADMIN", "LIDER"})
+    @Operation(summary = "Ocultar ou exibir o evento para os voluntários e para a inscrição pública")
+    public EventoResponse alterarVisibilidade(@PathParam("id") Long id, @Valid AlterarVisibilidadeRequest request) {
+        return eventoService.alterarVisibilidade(id, request.visivel());
+    }
+
+    private boolean isGestor() {
+        return identity.hasRole("ADMIN") || identity.hasRole("LIDER");
     }
 }

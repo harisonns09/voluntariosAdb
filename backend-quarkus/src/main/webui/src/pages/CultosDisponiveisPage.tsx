@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Check, HandHeart, Users, X } from 'lucide-react';
+import { CalendarDays, Check, ChevronLeft, ChevronRight, HandHeart, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { areaService } from '../api/areaService';
 import { escalaService } from '../api/escalaService';
@@ -16,6 +16,8 @@ interface EscalaPendenteForm {
   evento: EventoResponse;
   area: AreaResponse;
 }
+
+const EVENTOS_POR_PAGINA = 5;
 
 function mascaraTelefone(valor: string): string {
   const digitos = valor.replace(/\D/g, '').slice(0, 11);
@@ -39,6 +41,9 @@ export function CultosDisponiveisPage() {
   const [enviandoForm, setEnviandoForm] = useState(false);
   const [sugestoes, setSugestoes] = useState<VoluntarioSugestaoPublica[]>([]);
   const [mostrarSugestoes, setMostrarSugestoes] = useState(false);
+  const [pagina, setPagina] = useState(0);
+  const totalPaginas = Math.ceil(eventos.length / EVENTOS_POR_PAGINA);
+  const eventosPagina = eventos.slice(pagina * EVENTOS_POR_PAGINA, (pagina + 1) * EVENTOS_POR_PAGINA);
 
   useEffect(() => {
     if (!formPendente) return;
@@ -80,6 +85,7 @@ export function CultosDisponiveisPage() {
       }
 
       setEventos(futuros);
+      setPagina(0);
       setAreas(listaAreas);
       setEscalasPorEvento(mapa);
     } catch {
@@ -207,7 +213,7 @@ export function CultosDisponiveisPage() {
             </div>
           ) : (
             <div className="space-y-6">
-              {eventos.map((evento) => {
+              {eventosPagina.map((evento) => {
                 const escalasEvento = escalasPorEvento[evento.id] ?? [];
                 const minhaEscalaAtivaNoEvento = escalasEvento.find(
                   (e) =>
@@ -356,6 +362,32 @@ export function CultosDisponiveisPage() {
                 );
               })}
             </div>
+          )}
+
+          {totalPaginas > 1 && (
+            <nav className="mt-6 flex items-center justify-center gap-4" aria-label="Paginação de cultos">
+              <button
+                type="button"
+                onClick={() => setPagina((p) => Math.max(0, p - 1))}
+                disabled={pagina === 0}
+                className="inline-flex items-center gap-1 px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Anterior
+              </button>
+              <span className="text-sm text-slate-600 font-mono tabular-nums">
+                {pagina + 1} / {totalPaginas}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPagina((p) => Math.min(totalPaginas - 1, p + 1))}
+                disabled={pagina >= totalPaginas - 1}
+                className="inline-flex items-center gap-1 px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Próxima
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </nav>
           )}
         </div>
 

@@ -9,7 +9,8 @@ public record EventoResponse(
     String titulo,
     LocalDateTime dataHoraInicio,
     LocalDateTime dataHoraFim,
-    String observacoes
+    String observacoes,
+    boolean visivel
 ) {
     public static EventoResponse fromEntity(Evento evento) {
         return new EventoResponse(
@@ -17,7 +18,8 @@ public record EventoResponse(
             evento.getTitulo(),
             evento.getDataHoraInicio(),
             evento.getDataHoraFim(),
-            evento.getObservacoes()
+            evento.getObservacoes(),
+            evento.isVisivel()
         );
     }
 }

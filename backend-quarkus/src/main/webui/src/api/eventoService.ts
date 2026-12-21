@@ -25,4 +25,9 @@ export const eventoService = {
   async excluir(id: number): Promise<void> {
     await apiClient.delete(`/api/eventos/${id}`);
   },
+
+  async alterarVisibilidade(id: number, visivel: boolean): Promise<EventoResponse> {
+    const { data } = await apiClient.patch<EventoResponse>(`/api/eventos/${id}/visibilidade`, { visivel });
+    return data;
+  },
 };

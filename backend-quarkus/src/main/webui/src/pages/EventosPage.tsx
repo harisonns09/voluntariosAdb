@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarDays, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ArrowRight, CalendarDays, Eye, EyeOff, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { eventoService } from '../api/eventoService';
 import { Layout } from '../components/Layout';
@@ -105,6 +105,16 @@ export function EventosPage() {
     }
   };
 
+  const handleAlternarVisibilidade = async (ev: EventoResponse) => {
+    try {
+      const atualizado = await eventoService.alterarVisibilidade(ev.id, !ev.visivel);
+      setEventos((prev) => prev.map((item) => (item.id === atualizado.id ? atualizado : item)));
+      toast.success(atualizado.visivel ? 'Evento liberado para voluntários.' : 'Evento ocultado para voluntários.');
+    } catch {
+      // Tratado no interceptor
+    }
+  };
+
   const eventosFiltrados = eventos.filter((e) =>
     e.titulo.toLowerCase().includes(busca.trim().toLowerCase()),
   );
@@ -174,6 +184,11 @@ export function EventosPage() {
                       {passado && (
                         <span className="text-xs text-slate-400 font-medium">Realizado</span>
                       )}
+                      {!ev.visivel && (
+                        <span className="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-medium">
+                          Oculto para voluntários
+                        </span>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600 font-mono tabular-nums">
                       <span>{formatarDataCompleta(ev.dataHoraInicio)}</span>
@@ -188,6 +203,15 @@ export function EventosPage() {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleAlternarVisibilidade(ev)}
+                      aria-label={ev.visivel ? `Ocultar ${ev.titulo}` : `Exibir ${ev.titulo}`}
+                      title={ev.visivel ? 'Ocultar para voluntários' : 'Liberar para voluntários'}
+                      className="p-2.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                    >
+                      {ev.visivel ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                    </button>
                     <button
                       type="button"
                       onClick={() => abrirEdicao(ev)}

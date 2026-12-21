@@ -18,15 +18,25 @@ public class EventoService {
     @Inject
     EventoRepository eventoRepository;
 
-    public List<EventoResponse> listar() {
+    public List<EventoResponse> listar(boolean incluirOcultos) {
         return eventoRepository.listOrdenadosPorData().stream()
+            .filter(ev -> incluirOcultos || ev.isVisivel())
             .map(EventoResponse::fromEntity)
             .toList();
     }
 
-    public EventoResponse buscarPorId(Long id) {
+    public EventoResponse buscarPorId(Long id, boolean incluirOculto) {
+        Evento evento = eventoRepository.findByIdOptional(id)
+            .filter(ev -> incluirOculto || ev.isVisivel())
+            .orElseThrow(() -> new RecursoNaoEncontradoException("Evento não encontrado."));
+        return EventoResponse.fromEntity(evento);
+    }
+
+    @Transactional
+    public EventoResponse alterarVisibilidade(Long id, boolean visivel) {
         Evento evento = eventoRepository.findByIdOptional(id)
             .orElseThrow(() -> new RecursoNaoEncontradoException("Evento não encontrado."));
+        evento.setVisivel(visivel);
         return EventoResponse.fromEntity(evento);
     }
 
@@ -54,8 +64,6 @@ public class EventoService {
         evento.setTitulo(request.titulo().trim());
         evento.setDataHoraInicio(request.dataHoraInicio());
         evento.setDataHoraFim(request.dataHoraFim());
-        evento.setObservacoes(request.observacoes() != null ? request.observacoes().trim() : null);
-
         return EventoResponse.fromEntity(evento);
     }
 
