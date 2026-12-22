@@ -3,12 +3,37 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      // Instalável na tela inicial do celular. Atualiza sozinho quando há deploy novo.
+      VitePWA({
+        registerType: 'autoUpdate',
+        includeAssets: ['icons/icon-192.png', 'icons/icon-512.png'],
+        manifest: {
+          name: 'ServirEscala',
+          short_name: 'ServirEscala',
+          description: 'Gestão de escalas de voluntários de igreja',
+          theme_color: '#1d4ed8',
+          background_color: '#f8fafc',
+          display: 'standalone',
+          start_url: '/',
+          lang: 'pt-BR',
+          icons: [
+            {src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png'},
+            {src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png'},
+          ],
+        },
+        workbox: {
+          // Chamadas de API e o callback do Quinoa nunca devem ser respondidas pelo index.html offline.
+          navigateFallbackDenylist: [/^\/api\//],
+        },
+        devOptions: {enabled: false},
+      }),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

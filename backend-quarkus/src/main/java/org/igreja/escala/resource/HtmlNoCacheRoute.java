@@ -14,7 +14,9 @@ public class HtmlNoCacheRoute {
         router.route().order(-1000).handler(ctx -> {
             ctx.addHeadersEndHandler(v -> {
                 String contentType = ctx.response().headers().get("Content-Type");
-                if (contentType != null && contentType.startsWith("text/html")) {
+                String path = ctx.request().path();
+                boolean ehPwa = path.endsWith("/sw.js") || path.endsWith(".webmanifest");
+                if (ehPwa || (contentType != null && contentType.startsWith("text/html"))) {
                     ctx.response().putHeader("Cache-Control", "no-cache");
                 }
             });
